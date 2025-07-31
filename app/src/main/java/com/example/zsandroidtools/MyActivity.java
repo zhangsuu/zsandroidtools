@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
@@ -11,6 +12,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TableLayout;
+import android.widget.TableRow;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,15 +30,18 @@ import java.util.List;
 import java.util.Map;
 
 public class MyActivity extends AppCompatActivity {
-
-    LinearLayout appLinearLayout;
+    TableLayout tableLayout;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 隐藏标题栏
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
         setContentView(R.layout.activity_my);  // 绑定布局
-        appLinearLayout = (LinearLayout) findViewById(R.id.app_list);
+        tableLayout = findViewById(R.id.tableLayout);
 
         Map<String, String> apps = getAllUserApp();
         apps.forEach((packageName, appLabel) -> {
@@ -43,42 +49,35 @@ public class MyActivity extends AppCompatActivity {
             //不要禁用Magisk
             if((!appLabel.equals("ZsAndroidTools"))&&(!appLabel.equals("Magisk"))){
                 Log.e("--", "appLabel: "+appLabel+"packageName: "+packageName);
-                appLinearLayout.addView(getAppUI(packageName, appLabel));
+                tableLayout.addView(getAppUI(packageName, appLabel));
             }
 
         });
     }
 
-    public LinearLayout getAppUI(String packageName, String appLabel) {
-        // 创建一个 LinearLayout 实例
-        LinearLayout linearLayout = new LinearLayout(this);//this是MyActivity
-
-        // 设置方向为水平排列
-        linearLayout.setOrientation(LinearLayout.HORIZONTAL);
-
+    public TableRow getAppUI(String packageName, String appLabel) {
+        TableRow tableRow = new TableRow(this);
         // 设置宽高（MATCH_PARENT 宽度，高度自动包裹内容）
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        linearLayout.setLayoutParams(params);
+        tableRow.setLayoutParams(params);
 
         //图标
         {
             ImageView imageView = new ImageView(this);
-            imageView.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
+            imageView.setLayoutParams(new TableRow.LayoutParams(200, 200));
             imageView.setImageDrawable(getAppIcon(packageName));
-            linearLayout.addView(imageView);
+            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            tableRow.addView(imageView);
         }
 
         //应用名
         {
             TextView textView = new TextView(this);
             textView.setText(appLabel);
-            linearLayout.addView(textView);
+            tableRow.addView(textView);
         }
 
 
@@ -105,10 +104,9 @@ public class MyActivity extends AppCompatActivity {
                     }
                 }
             });
-            linearLayout.addView(button);
+            tableRow.addView(button);
         }
-
-        return linearLayout;
+        return tableRow;
     }
 
     /**

@@ -6,12 +6,11 @@
     android:orientation="vertical">
 
     <!-- ScrollView 只能有一个直接子控件 -->
-    <LinearLayout
-        android:id="@+id/app_list"
+    <TableLayout
+        android:id="@+id/tableLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-    </LinearLayout>
+        android:layout_height="wrap_content">
+    </TableLayout>
 
 
 
