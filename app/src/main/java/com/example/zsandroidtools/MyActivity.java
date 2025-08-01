@@ -1,10 +1,8 @@
 package com.example.zsandroidtools;
 
-import android.annotation.SuppressLint;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
@@ -15,7 +13,6 @@ import android.widget.LinearLayout;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -48,12 +45,73 @@ public class MyActivity extends AppCompatActivity {
             //不要禁用本身
             //不要禁用Magisk
             if((!appLabel.equals("ZsAndroidTools"))&&(!appLabel.equals("Magisk"))){
-                Log.e("--", "appLabel: "+appLabel+"packageName: "+packageName);
-                tableLayout.addView(getAppUI(packageName, appLabel));
+                //将当前启用的放在最顶端
+                if(isEnabled(packageName)){
+                    tableLayout.addView(getAppUI(packageName, appLabel),0);
+                }else {
+                    tableLayout.addView(getAppUI(packageName, appLabel));
+                }
             }
-
         });
     }
+
+
+    public TableRow fun(String packageName, String appLabel) {
+        TableRow tableRow = new TableRow(this);
+        // 设置宽高（MATCH_PARENT 宽度，高度自动包裹内容）
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        tableRow.setLayoutParams(params);
+
+        //图标
+        {
+            ImageView imageView = new ImageView(this);
+            imageView.setLayoutParams(new TableRow.LayoutParams(200, 200));
+            imageView.setImageDrawable(getAppIcon(packageName));
+            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            tableRow.addView(imageView);
+        }
+
+        //应用名
+        {
+            TextView textView = new TextView(this);
+            textView.setText(appLabel);
+            tableRow.addView(textView);
+        }
+
+
+        // 创建按钮
+        {
+            Button button = new Button(this);
+            boolean isEnabled = isEnabled(packageName);
+            if (isEnabled) {
+                button.setText("禁用");
+            } else {
+                button.setText("启用");
+            }
+            // 设置点击事件
+            button.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {//这个传入的View实例就是这个Button实例本身
+                    Button b = (Button) v;
+                    if (b.getText() == "禁用") {
+                        disable(packageName);
+                        b.setText("启用");
+                    } else {
+                        enable(packageName);
+                        b.setText("禁用");
+                    }
+                }
+            });
+            tableRow.addView(button);
+        }
+        return tableRow;
+    }
+
+
+
 
     public TableRow getAppUI(String packageName, String appLabel) {
         TableRow tableRow = new TableRow(this);
